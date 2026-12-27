@@ -44,6 +44,20 @@ test('invites: readable before sign-in with the code only, forgiving about forma
   assert.equal(await rpc(ben, 'join_group', { code }), gid, 'joining twice is harmless');
 });
 
+test('only the organizer sets the group color, and only to a real color', async () => {
+  const color = async (p) => (await p.db.from('groups').select('color').eq('id', gid).single()).data?.color;
+  assert.equal(await color(ben), null);
+  await ben.db.from('groups').update({ color: '#ff0000' }).eq('id', gid);
+  await stranger.db.from('groups').update({ color: '#ff0000' }).eq('id', gid);
+  assert.equal(await color(ana), null, 'members and strangers cannot change it');
+  assert.equal((await ana.db.from('groups').update({ color: '#00f0ff' }).eq('id', gid)).error, null);
+  assert.equal(await color(ben), '#00f0ff', 'members see it');
+  for (const bad of ['red', '#FFF', 'url(x)', '#00f0ff;']) {
+    assert.ok((await ana.db.from('groups').update({ color: bad }).eq('id', gid)).error, bad);
+  }
+  assert.equal((await ana.db.from('groups').update({ color: null }).eq('id', gid)).error, null);
+});
+
 test('signed-out visitors can read and call nothing else', async () => {
   const db = make();
   for (const t of ['profiles', 'groups', 'group_members', 'wishes', 'reservations']) {

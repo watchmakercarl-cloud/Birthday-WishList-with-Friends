@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { daysSince, daysUntil, nextDateLabel, type Birthday } from './birthdays';
 import { cleanLink, fromShare, shopName } from './links';
+import { DEFAULT_COLOR, GROUP_COLORS, readableOnBlack } from './color';
 
 const b = (birth_month: number, birth_day: number, leap_day_on: Birthday['leap_day_on'] = 'feb28') =>
   ({ birth_month, birth_day, leap_day_on });
@@ -51,4 +52,12 @@ describe('links', () => {
     expect(fromShare(new URLSearchParams({ text: 'Blue teapot https://a.co/d/1' })))
       .toEqual({ url: 'https://a.co/d/1', title: 'Blue teapot' });
   });
+});
+
+test('group colors stay readable on black', () => {
+  expect(readableOnBlack('#00f0ff')).toBe('#00f0ff');
+  expect(readableOnBlack(DEFAULT_COLOR)).toBe(DEFAULT_COLOR);
+  for (const { value } of GROUP_COLORS) if (value) expect(readableOnBlack(value)).toBe(value);
+  expect(readableOnBlack('#000080')).not.toBe('#000080');
+  expect(readableOnBlack('#000000')).toMatch(/^#([0-9a-f]{2})\1\1$/);
 });

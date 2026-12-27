@@ -1,6 +1,7 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { useParams } from 'react-router';
-import { api } from '../lib/api';
+import { api, type Group } from '../lib/api';
+import { applyAccent, DEFAULT_COLOR, GROUP_COLORS, readableOnBlack } from '../lib/color';
 import { useAccount, useAction, useGroup, useToast } from '../state';
 import { Avatar, CakeArt, ErrorCard, Field, Icon, Loading, Page, useConfirm, useGo, useShareInvite } from '../ui';
 import { useInvite } from './auth';
@@ -93,6 +94,53 @@ export function Join() {
   );
 }
 
+/** Organizer only. Previews on the whole app; leaving without saving undoes it. */
+function GroupColor({ group, close }: { group: Group; close: () => void }) {
+  const { refreshAccount } = useAccount();
+  const { busy, run } = useAction();
+  const toast = useToast();
+  const [color, setColor] = useState(group.color);
+  useEffect(() => {
+    applyAccent(color);
+    return () => applyAccent(group.color);
+  }, [color, group.color]);
+  const custom = color !== null && !GROUP_COLORS.some((c) => c.value === color);
+  return (
+    <form
+      className="card stack"
+      onSubmit={async (e) => {
+        e.preventDefault();
+        if (await run(async () => { await api.setGroupColor(group.id, color); await refreshAccount(); })) {
+          close(); toast('Group colour saved');
+        }
+      }}
+    >
+      <fieldset className="field">
+        <legend>Colour for {group.name}</legend>
+        <div className="swatches">
+          {GROUP_COLORS.map((c) => (
+            <label key={c.name} className="swatch">
+              <input type="radio" name="color" checked={color === c.value} onChange={() => setColor(c.value)} />
+              <span><i style={{ background: c.value ?? DEFAULT_COLOR }} />{c.name}</span>
+            </label>
+          ))}
+          <label className={custom ? 'swatch swatch-custom chosen' : 'swatch swatch-custom'}>
+            <input type="color" value={color ?? DEFAULT_COLOR} onChange={(e) => setColor(e.target.value.toLowerCase())} />
+            <span><i style={custom ? { background: color } : undefined} />Custom</span>
+          </label>
+        </div>
+      </fieldset>
+      <p className="hint">
+        {color && readableOnBlack(color) !== color
+          ? 'This one is dark, so the app shows a lighter version that stands out on black.'
+          : 'You\'re seeing it now. Save it to show everyone in the group.'}
+      </p>
+      <button className="button" disabled={busy || color === group.color}>{busy ? 'Saving…' : 'Save colour'}</button>
+      <button type="button" className="button quiet" onClick={close}>Cancel</button>
+    </form>
+  );
+}
+
 export function Groups() {
   const { groups, group, selectGroup, profile, refreshAccount } = useAccount();
   const { data, error, refresh } = useGroup();
@@ -102,6 +150,7 @@ export function Groups() {
   const { busy, run } = useAction();
   const [dialog, ask] = useConfirm();
   const [newName, setNewName] = useState<string | null>(null);
+  const [coloring, setColoring] = useState(false);
   if (!group) return <FirstGroup />;
   const isOwner = data?.members.some((m) => m.profile.id === profile.id && m.role === 'owner');
 
@@ -116,6 +165,7 @@ export function Groups() {
                 type="button" className="row" aria-current={g.id === group.id}
                 onClick={() => { if (g.id !== group.id) { selectGroup(g.id); toast(`Now showing ${g.name}`); go('/'); } }}
               >
+                <i className="group-dot" style={{ background: readableOnBlack(g.color ?? DEFAULT_COLOR) }} />
                 <span className="grow"><strong>{g.name}</strong></span>
                 {g.id === group.id ? <span className="tag tag-green">Open now</span> : <Icon name="swap" />}
               </button>
@@ -165,6 +215,10 @@ export function Groups() {
           </ul>
         )}
       </section>
+
+      {isOwner && (coloring
+        ? <GroupColor group={group} close={() => setColoring(false)} />
+        : <button type="button" className="button secondary" onClick={() => setColoring(true)}>Change group colour</button>)}
 
       {isOwner && (newName === null
         ? <button type="button" className="button quiet" onClick={() => setNewName(group.name)}>Rename {group.name}</button>

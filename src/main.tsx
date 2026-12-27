@@ -1,9 +1,11 @@
 import '@fontsource/michroma/400.css';
 import '@fontsource-variable/exo-2/wght.css';
 import './styles.css';
+import { useEffect } from 'react';
 import { createRoot } from 'react-dom/client';
 import { HashRouter, Link, Navigate, NavLink, Outlet, Route, Routes, useLocation, useMatch } from 'react-router';
 import { isConfigured } from './lib/api';
+import { applyAccent } from './lib/color';
 import { AccountProvider, GroupProvider, SessionProvider, ToastProvider, useAccount, useSession } from './state';
 import { Empty, ErrorCard, Icon, Loading } from './ui';
 import { Onboarding, SignIn } from './screens/auth';
@@ -15,6 +17,11 @@ import { AddWish, Archived, EditWish, FriendList, Gifts, MyWishes } from './scre
 function Shell() {
   const { group } = useAccount();
   const { pathname } = useLocation();
+  // Every screen wears the open group's color. Signing out takes it off.
+  useEffect(() => {
+    applyAccent(group?.color);
+    return () => applyAccent(null);
+  }, [group?.color]);
   return (
     <div className="shell">
       <nav className="nav" aria-label="Main">

@@ -52,6 +52,15 @@ try {
   await see(ben, "Everyone's wishlists");
   step('second friend joined');
 
+  await btn(ana, 'Change group colour').click();
+  await ana.getByLabel('Cyan').check({ force: true });
+  await btn(ana, 'Save colour').click();
+  await see(ana, 'Group colour saved');
+  await ben.reload();
+  await see(ben, "Everyone's wishlists");
+  assert.equal(await ben.evaluate(() => document.documentElement.style.getPropertyValue('--accent')), '#00f0ff');
+  step('organizer changes the group colour and a friend sees it');
+
   for (let i = 1; i <= 5; i++) {
     await ana.getByRole('link', { name: 'My wishes' }).click();
     await ana.getByRole('link', { name: /^Add (a|your first) wish$/ }).click();

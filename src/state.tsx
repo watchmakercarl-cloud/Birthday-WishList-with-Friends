@@ -178,9 +178,14 @@ export function GroupProvider({ children }: { children: ReactNode }) {
   }, [id, refreshAccount]);
 
   // Keep friends in step: on every screen change, on return to the app, and once a minute.
+  // The timer also re-reads the groups, so a new name or color reaches everyone.
   useEffect(() => { void refresh(); }, [refresh, pathname]);
   useEffect(() => {
-    const whenVisible = () => { if (document.visibilityState === 'visible') void refresh(); };
+    const whenVisible = () => { 
+      if (document.visibilityState !== 'visible') return;
+      void refresh();
+      refreshAccount().catch(() => {});
+    };
     const timer = setInterval(whenVisible, 60_000);
     document.addEventListener('visibilitychange', whenVisible);
     window.addEventListener('online', whenVisible);
@@ -189,7 +194,7 @@ export function GroupProvider({ children }: { children: ReactNode }) {
       document.removeEventListener('visibilitychange', whenVisible);
       window.removeEventListener('online', whenVisible);
     };
-  }, [refresh]);
+  }, [refresh, refreshAccount]);
 
   const value = useMemo(
     () => (state.id === id ? { data: state.data, error: state.error, refresh } : { data: null, error: '', refresh }),

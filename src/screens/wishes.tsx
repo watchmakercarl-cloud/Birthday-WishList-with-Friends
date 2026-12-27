@@ -198,7 +198,7 @@ function WishForm({ wish, start }: { wish?: Wish; start: { title: string; url: s
         )}
         <div className="field">
           <label htmlFor="notes">Notes (optional)</label>
-          <textarea id="notes" rows={3} maxLength={500} placeholder="Size, color, or anything helpful" value={value.notes} onChange={(e) => setValue({ ...value, notes: e.target.value })} />
+          <textarea id="notes" rows={3} maxLength={500} placeholder="Size, colour, or anything helpful" value={value.notes} onChange={(e) => setValue({ ...value, notes: e.target.value })} />
         </div>
         <button className="button" disabled={busy || !name}>{busy ? 'Saving…' : wish ? 'Save changes' : 'Add wish'}</button>
         <Link className="button quiet" to="/wishes">Cancel</Link>

@@ -44,6 +44,7 @@ create table public.groups (
   id           uuid primary key default gen_random_uuid(),
   name         text not null check (char_length(btrim(name)) between 1 and 50),
   invite_code  text not null unique,
+  color        text check (color ~ '^#[0-9a-f]{6}$'), -- null: the app's own violet
   created_at   timestamptz not null default now()
 );
 
@@ -221,7 +222,7 @@ grant select (id, display_name, avatar, birth_month, birth_day, leap_day_on, cre
       insert (id, display_name, avatar, birth_month, birth_day, leap_day_on),
       update (display_name, avatar, birth_month, birth_day, leap_day_on)
   on public.profiles to authenticated;
-grant select (id, name, invite_code, created_at), update (name)
+grant select (id, name, invite_code, color, created_at), update (name, color)
   on public.groups to authenticated;
 grant select (group_id, user_id, role, joined_at), delete
   on public.group_members to authenticated;

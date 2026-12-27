@@ -48,6 +48,7 @@ Create your account and a group, then open the invite link on another phone with
       where email = 'friend@example.com';
 
 - **Let people reset passwords themselves (optional, free).** Add an email sender under Authentication > Emails > SMTP Settings; a Gmail account with an app password works. In the **Reset password** email template, include `{{ .Token }}` so the email shows the code. Then set `VITE_EMAIL_RESET=true`, rebuild and upload again.
+- **Give a group its own colour.** The organizer opens Groups and chooses **Change group colour**. Everyone in the group sees it.
 - **Remove someone from a group.** The organizer can do it under Groups. Replace the invite link afterwards so they can't rejoin.
 - **Stop new sign-ups.** Anyone with the address can make an account, though they see nothing without an invite. Once everyone is in, you can turn off "Allow new users to sign up" in Supabase.
 - **Backups.** The Free plan has none. To save a copy, export tables from Supabase's Table Editor now and then.

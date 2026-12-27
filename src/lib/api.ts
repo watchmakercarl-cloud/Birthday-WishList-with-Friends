@@ -18,7 +18,7 @@ export interface Profile extends Birthday {
   avatar: string;
 }
 export type ProfileInput = Omit<Profile, 'id'>;
-export interface Group { id: string; name: string; invite_code: string }
+export interface Group { id: string; name: string; invite_code: string; color: string | null }
 export interface Member { role: 'owner' | 'member'; profile: Profile }
 export interface Wish {
   id: string;
@@ -96,7 +96,7 @@ export const api = {
   deleteAccount: () => ok(supabase.rpc('delete_my_account')),
 
   async groups(): Promise<Group[]> {
-    return ok(supabase.from('groups').select('id, name, invite_code').order('name'));
+    return ok(supabase.from('groups').select('id, name, invite_code, color').order('name'));
   },
   async createGroup(name: string): Promise<string> {
     return ok(supabase.rpc('create_group', { group_name: name }));
@@ -108,6 +108,7 @@ export const api = {
     return ok(supabase.rpc('join_group', { code }));
   },
   renameGroup: (id: string, name: string) => ok(supabase.from('groups').update({ name }).eq('id', id)),
+  setGroupColor: (id: string, color: string | null) => ok(supabase.from('groups').update({ color }).eq('id', id)),
   resetInvite: (gid: string) => ok(supabase.rpc('reset_invite_code', { gid })),
   removeMember: (gid: string, uid: string) =>
     ok(supabase.from('group_members').delete().eq('group_id', gid).eq('user_id', uid)),

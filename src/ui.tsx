@@ -39,8 +39,8 @@ export function Candles({ count }: { count: number }) {
       <svg viewBox="0 0 80 30" aria-hidden="true">
         {Array.from({ length: MAX_WISHES }, (_, i) => (
           <g key={i} transform={`translate(${i * 16 + 4} 0)`} className={i < count ? 'lit' : 'unlit'}>
-            <path className="flame" d="M4 1c2.600 3 3.500 4.500 3.500 6.200a3.500 3.500 0 0 1-7 0C.500 5.500 1.400 4 4 1z" />
-            <rect className="stick" x="1" y="13" width="6" height="16" rx="2" />
+            <path className="flame" d="M4 0l3.500 6L4 11 .500 6z" />
+            <rect className="stick" x="1" y="13" width="6" height="16" />
           </g>
         ))}
       </svg>
@@ -49,26 +49,21 @@ export function Candles({ count }: { count: number }) {
   );
 }
 
-/** The app's cake, used on the welcome screen and in the birthday banner. */
+/** The app's neon cake, used on the welcome screen and in the birthday banner. */
 export function CakeArt({ candles = 3 }: { candles?: number }) {
   return (
     <svg className="cake-art" viewBox="0 0 200 170" aria-hidden="true">
-      <ellipse cx="100" cy="157" rx="88" ry="9" fill="#e6dbc3" />
-      <path d="M28 104h144v40a10 10 0 0 1-10 10H38a10 10 0 0 1-10-10z" fill="#f6c7a8" />
-      <path d="M28 104h144v14c-9 11-18 11-24 0-7 11-17 11-24 0-7 11-17 11-24 0-7 11-17 11-24 0-7 11-17 11-24 0-6 11-15 11-24 0z" fill="#fffaf0" />
-      <path d="M50 66h100v38H50z" fill="#cfc4ea" />
-      <path d="M50 66h100v11c-6 9-14 9-20 0-6 9-14 9-20 0-6 9-14 9-20 0-6 9-14 9-20 0-6 9-14 9-20 0z" fill="#fffaf0" />
-      {Array.from({ length: candles }, (_, i) => {
-        const x = 100 + (i - (candles - 1) / 2) * 26;
-        return (
-          <g key={i} transform={`translate(${x} 0)`}>
-            <rect x="-4" y="36" width="8" height="30" rx="2" fill="#8f7cc4" />
-            <path className="art-flame" d="M0 10c5 7 7 10 7 14a7 7 0 0 1-14 0c0-4 2-7 7-14z" fill="#e98a54" />
-          </g>
-        );
-      })}
-      <circle cx="52" cy="138" r="4" fill="#1f4d3a" /><circle cx="84" cy="142" r="4" fill="#8f7cc4" />
-      <circle cx="116" cy="138" r="4" fill="#1f4d3a" /><circle cx="148" cy="142" r="4" fill="#8f7cc4" />
+      <path className="neon-dim" d="M100 150 10 166M100 150l90 16M100 150l-45 16M100 150l45 16M14 158h172" />
+      <path className="neon-pink" d="M38 102h124l10 10v36H28v-36z" />
+      <path className="neon-pink-soft" d="M28 124h22l8 10h22l8-10h24l8 10h22l8-10h22" />
+      <path className="neon-cyan" d="M60 64h80l10 10v28H50V74z" />
+      <path className="neon-cyan-soft" d="M50 82h18l8 8h16l8-8h0l8 8h16l8-8h18" />
+      {Array.from({ length: candles }, (_, i) => (
+        <g key={i} transform={`translate(${100 + (i - (candles - 1) / 2) * 26} 0)`}>
+          <path className="neon-cyan" d="M-4 36h8v28h-8z" />
+          <path className="art-flame" d="M0 8l7 12-7 9-7-9z" />
+        </g>
+      ))}
     </svg>
   );
 }

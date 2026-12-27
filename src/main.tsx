@@ -1,5 +1,6 @@
-import '@fontsource-variable/fraunces/wght.css';
-import '@fontsource-variable/nunito/wght.css';
+import '@fontsource-variable/orbitron/wght.css';
+import '@fontsource/chakra-petch/500.css';
+import '@fontsource/chakra-petch/700.css';
 import './styles.css';
 import { createRoot } from 'react-dom/client';
 import { HashRouter, Link, Navigate, NavLink, Outlet, Route, Routes, useLocation, useMatch } from 'react-router';

@@ -6,8 +6,8 @@
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#fbf5e9",
-  "theme_color": "#fbf5e9",
+  "background_color": "#000000",
+  "theme_color": "#000000",
   "categories": ["lifestyle", "social"],
   "icons": [
     { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },

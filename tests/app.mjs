@@ -28,7 +28,7 @@ const btn = (p, name, exact = false) => p.getByRole('button', { name, exact });
 const link = (p, name) => p.getByRole('link', { name });
 const see = (p, text) => p.getByText(text).first().waitFor();
 async function shot(p, name) {
-  await p.waitForTimeout(150);
+  await p.waitForTimeout(800);
   await p.screenshot({ path: `${OUT}${name}.png`, fullPage: true });
   const overflow = await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   if (overflow > 0) problems.push(`${name}: scrolls sideways by ${overflow}px`);

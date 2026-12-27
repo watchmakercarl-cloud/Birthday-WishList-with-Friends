@@ -1,5 +1,5 @@
-import '@fontsource-variable/tektur/wght.css';
-import '@fontsource-variable/oxanium/wght.css';
+import '@fontsource/michroma/400.css';
+import '@fontsource-variable/exo-2/wght.css';
 import './styles.css';
 import { createRoot } from 'react-dom/client';
 import { HashRouter, Link, Navigate, NavLink, Outlet, Route, Routes, useLocation, useMatch } from 'react-router';

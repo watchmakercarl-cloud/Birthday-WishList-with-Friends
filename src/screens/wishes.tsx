@@ -19,7 +19,7 @@ function WishBody({ wish }: { wish: Pick<Wish, 'title' | 'url' | 'notes'> }) {
     <>
       <h2>{wish.title}</h2>
       {wish.notes && <p className="wish-notes">{wish.notes}</p>}
-      <ShopLink url={wish.url} title={wish.title} />
+      {wish.url && <ShopLink url={wish.url} title={wish.title} />}
     </>
   );
 }
@@ -169,8 +169,8 @@ function WishForm({ wish, start }: { wish?: Wish; start: { title: string; url: s
   async function submit(event: FormEvent) {
     event.preventDefault();
     const url = cleanLink(value.url);
-    if (!url) {
-      setLinkError('Paste the full web address of the product, such as https://www.etsy.com/listing/123');
+    if (!url && value.url.trim()) {
+      setLinkError('Paste the full web address of the product, such as https://www.etsy.com/listing/123, or leave this empty.');
       return;
     }
     const input = { title: name, url, notes: value.notes.trim() || null };
@@ -185,13 +185,13 @@ function WishForm({ wish, start }: { wish?: Wish; start: { title: string; url: s
       <form className="card stack" onSubmit={submit}>
         <Field label="What is it?" name="title" required maxLength={120} placeholder="Blue teapot" value={value.title} onChange={(e) => setValue({ ...value, title: e.target.value })} />
         <Field
-          label="Shopping link" name="url" required inputMode="url" autoCapitalize="none" autoComplete="off" spellCheck={false}
+          label="Shopping link (optional)" name="url" inputMode="url" autoCapitalize="none" autoComplete="off" spellCheck={false}
           placeholder="Paste a link from any store" error={linkError} value={value.url}
           onChange={(e) => { setValue({ ...value, url: e.target.value }); setLinkError(''); }}
           onBlur={() => { const url = cleanLink(value.url); if (url) setValue({ ...value, url }); }}
         />
         {name && !value.url && (
-          <p className="find">Need a link? Search{' '}
+          <p className="find">Want to add a link? Search{' '}
             <a href={amazonSearch(name)} target="_blank" rel="noopener noreferrer">Amazon</a> or{' '}
             <a href={googleShoppingSearch(name)} target="_blank" rel="noopener noreferrer">Google Shopping</a>, then copy the product's link here.
           </p>
@@ -255,7 +255,7 @@ export function EditWish() {
         ? (error ? <ErrorCard message={error} retry={() => void refresh()} /> : <Loading />)
         : wish === null
           ? <Empty title="That wish isn't here" action={<Link className="button" to="/wishes">Go to my wishes</Link>}>It may have been archived or deleted.</Empty>
-          : <WishForm wish={wish} start={{ title: wish.title, url: wish.url, notes: wish.notes ?? '' }} />}
+          : <WishForm wish={wish} start={{ title: wish.title, url: wish.url ?? '', notes: wish.notes ?? '' }} />}
     </Page>
   );
 }
@@ -336,7 +336,7 @@ export function Gifts() {
                 return (
                   <li key={r.id} className="card wish">
                     <p className="for">For {name(r.wish_owner)}</p>
-                    {r.title && r.url ? <WishBody wish={{ title: r.title, url: r.url, notes: r.notes }} /> : <h2>{r.reserved_title}</h2>}
+                    {r.title ? <WishBody wish={{ title: r.title, url: r.url, notes: r.notes }} /> : <h2>{r.reserved_title}</h2>}
                     {r.title && r.title !== r.reserved_title && <p className="status"><span>This was called "{r.reserved_title}" when you reserved it. Check it's still the right thing.</span></p>}
                     {!active && <p className="status"><span>{r.wish_state === 'archived' ? "This wish has since been archived. If you've already given it, clear it from here." : "This wish has since been deleted. Check with them before you buy it."}</span></p>}
                     <button

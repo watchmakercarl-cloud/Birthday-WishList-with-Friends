@@ -25,7 +25,7 @@ export interface Wish {
   group_id: string;
   owner_id: string;
   title: string;
-  url: string;
+  url: string | null;
   notes: string | null;
   archived_at: string | null;
 }

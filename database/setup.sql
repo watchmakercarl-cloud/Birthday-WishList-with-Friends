@@ -61,8 +61,8 @@ create table public.wishes (
   group_id     uuid not null,
   owner_id     uuid not null,
   title        text not null check (char_length(btrim(title)) between 1 and 120),
-  -- Only web links: blocks javascript: and similar.
-  url          text not null check (url ~* '^https?://[^[:space:]]+$' and char_length(url) <= 2000),
+  -- Optional. Only web links: blocks javascript: and similar.
+  url          text check (url ~* '^https?://[^[:space:]]+$' and char_length(url) <= 2000),
   notes        text check (char_length(notes) <= 500),
   -- Null while the wish is active.
   archived_at  timestamptz,

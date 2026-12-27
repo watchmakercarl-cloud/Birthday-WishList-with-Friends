@@ -89,6 +89,8 @@ test('bad data is refused', async () => {
     assert.ok((await cat.db.from('wishes').insert({ ...wish(cat, gid), url })).error, url);
   }
   assert.ok((await cat.db.from('wishes').insert(wish(cat, gid, '  '))).error);
+  assert.equal((await cat.db.from('wishes').insert({ ...wish(cat, gid, 'No link'), url: null })).error, null, 'the link is optional');
+  await cat.db.from('wishes').delete().eq('owner_id', cat.id);
 });
 
 test('five active wishes at most, even when added at the same moment', async () => {

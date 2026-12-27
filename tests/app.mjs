@@ -51,7 +51,7 @@ async function signUp(p, email) {
 async function addWish(p, title, url, notes) {
   await p.goto(`${SITE}/wishes/new`);
   await p.getByLabel('What is it?').fill(title);
-  await p.getByLabel('Shopping link').fill(url);
+  if (url) await p.getByLabel('Shopping link').fill(url);
   if (notes) await p.getByLabel('Notes').fill(notes);
   await btn(p, 'Add wish').click();
   await p.waitForURL('**/wishes');
@@ -103,19 +103,20 @@ try {
 
   const items = [
     ['Blue enamel teapot', 'amazon.com/dp/B0TEAPOT', 'The 1.2 liter one, not the big one.'],
-    ['Linen apron', 'https://www.etsy.com/listing/123/linen-apron'],
+    ['Linen apron', ''],
     ['Pocket field guide to birds', 'Check this out! https://a.co/d/birds'],
     ['Lavender candle', 'https://www.google.com/shopping/product/42', 'Any size.\nNot vanilla, please.'],
   ];
   await ana.goto(`${SITE}/wishes/new`);
   await ana.getByLabel('What is it?').fill('Bad link');
-  await see(ana, 'Need a link?');
+  await see(ana, 'Want to add a link?');
   await ana.getByLabel('Shopping link').fill('not a link');
   await btn(ana, 'Add wish').click();
   await see(ana, 'Paste the full web address');
   await shot(ana, '05-add-wish');
   for (const item of items) await addWish(ana, ...item);
   await see(ana, '4/5');
+  assert.equal(await ana.locator('.wish', { hasText: 'Linen apron' }).locator('.shop-link').count(), 0);
   // Two tabs adding a fifth at once: the database lets only one through.
   const tab = await ana.context().newPage();
   for (const p of [ana, tab]) {

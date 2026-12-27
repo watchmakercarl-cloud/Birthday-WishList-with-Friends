@@ -56,7 +56,7 @@ try {
     await ana.getByRole('link', { name: 'My wishes' }).click();
     await ana.getByRole('link', { name: /^Add (a|your first) wish$/ }).click();
     await ana.getByLabel('What is it?').fill(`Wish ${i}`);
-    await ana.getByLabel('Shopping link').fill(`amazon.com/dp/${i}`);
+    if (i > 1) await ana.getByLabel('Shopping link').fill(`amazon.com/dp/${i}`);
     await btn(ana, 'Add wish').click();
     await see(ana, `${i}/5`);
   }

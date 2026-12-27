@@ -53,14 +53,16 @@ export function Candles({ count }: { count: number }) {
 export function CakeArt({ candles = 3 }: { candles?: number }) {
   return (
     <svg className="cake-art" viewBox="0 0 200 170" aria-hidden="true">
+      <g className="hud-ring"><circle cx="100" cy="86" r="80" strokeDasharray="42 14 6 14" /></g>
+      <g className="hud-ring hud-ring-back"><circle cx="100" cy="86" r="90" strokeDasharray="3 9" /></g>
       <path className="neon-dim" d="M100 150 10 166M100 150l90 16M100 150l-45 16M100 150l45 16M14 158h172" />
-      <path className="neon-pink" d="M38 102h124l10 10v36H28v-36z" />
-      <path className="neon-pink-soft" d="M28 124h22l8 10h22l8-10h24l8 10h22l8-10h22" />
-      <path className="neon-cyan" d="M60 64h80l10 10v28H50V74z" />
-      <path className="neon-cyan-soft" d="M50 82h18l8 8h16l8-8h0l8 8h16l8-8h18" />
+      <path className="neon-blue" d="M38 102h124l10 10v36H28v-36z" />
+      <path className="neon-blue-soft" d="M28 124h22l8 10h22l8-10h24l8 10h22l8-10h22" />
+      <path className="neon-violet" d="M60 64h80l10 10v28H50V74z" />
+      <path className="neon-violet-soft" d="M50 82h18l8 8h16l8-8h0l8 8h16l8-8h18" />
       {Array.from({ length: candles }, (_, i) => (
         <g key={i} transform={`translate(${100 + (i - (candles - 1) / 2) * 26} 0)`}>
-          <path className="neon-cyan" d="M-4 36h8v28h-8z" />
+          <path className="neon-violet" d="M-4 36h8v28h-8z" />
           <path className="art-flame" d="M0 8l7 12-7 9-7-9z" />
         </g>
       ))}
